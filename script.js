@@ -355,3 +355,43 @@ function setLanguage(lang) {
 document.addEventListener("DOMContentLoaded", () => {
     setLanguage(localStorage.getItem("lasChicasLang") || "en");
 });
+let galleryImages = [];
+let currentLightboxIndex = 0;
+
+document.addEventListener("DOMContentLoaded", () => {
+    galleryImages = Array.from(document.querySelectorAll(".gallery-grid img"));
+    galleryImages.forEach((img, index) => {
+        img.addEventListener("click", () => openLightbox(index));
+    });
+});
+
+function openLightbox(index) {
+    currentLightboxIndex = index;
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    if (!lightbox || !lightboxImg || !galleryImages[index]) return;
+
+    lightboxImg.src = galleryImages[index].src;
+    lightbox.classList.add("open");
+}
+
+function closeLightbox(event) {
+    if (event.target.id === "lightbox" || event.target.classList.contains("lightbox-close")) {
+        document.getElementById("lightbox").classList.remove("open");
+    }
+}
+
+function changeLightboxImage(step, event) {
+    event.stopPropagation();
+    if (!galleryImages.length) return;
+    currentLightboxIndex = (currentLightboxIndex + step + galleryImages.length) % galleryImages.length;
+    document.getElementById("lightbox-img").src = galleryImages[currentLightboxIndex].src;
+}
+
+document.addEventListener("keydown", (e) => {
+    const lightbox = document.getElementById("lightbox");
+    if (!lightbox || !lightbox.classList.contains("open")) return;
+    if (e.key === "Escape") lightbox.classList.remove("open");
+    if (e.key === "ArrowRight") changeLightboxImage(1, e);
+    if (e.key === "ArrowLeft") changeLightboxImage(-1, e);
+});
