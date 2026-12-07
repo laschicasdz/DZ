@@ -230,6 +230,12 @@
 
 <!-- Your JavaScript -->
 <script src="script.js"></script>
+<div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+    <span class="lightbox-close" onclick="closeLightbox(event)">&times;</span>
+    <button type="button" class="lightbox-prev" onclick="changeLightboxImage(-1, event)">&#10094;</button>
+    <img id="lightbox-img" src="" alt="Agrandissement">
+    <button type="button" class="lightbox-next" onclick="changeLightboxImage(1, event)">&#10095;</button>
+</div>
 
 </body>
 </html>
