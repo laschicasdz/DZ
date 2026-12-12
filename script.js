@@ -395,3 +395,279 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") changeLightboxImage(1, e);
     if (e.key === "ArrowLeft") changeLightboxImage(-1, e);
 });
+
+// LAS CHICAS REVIEWS TRANSLATIONS
+
+const reviewTranslations = {
+    en: {
+        small: "CLIENT REVIEWS",
+        title: "What Our Clients Say",
+        desc: "Share your beauty experience with us.",
+        formTitle: "Share Your Experience",
+        name: "Your name",
+        choose: "Choose a service",
+        rating: "Your Rating",
+        photo: "Upload a photo of your result",
+        submit: "Submit Review",
+        placeholder: "Write your review...",
+        pending: "Thank you! Your review is waiting for approval.",
+        error: "Something went wrong. Please try again.",
+        empty: "No reviews yet. Be the first!",
+        services: ["Hair Beauty", "Nail Care", "Makeup", "Beauty Care"]
+    },
+
+    fr: {
+        small: "AVIS CLIENTES",
+        title: "Ce que nos clientes disent",
+        desc: "Partagez votre expérience beauté.",
+        formTitle: "Partagez votre expérience",
+        name: "Votre nom",
+        choose: "Choisir une prestation",
+        rating: "Votre note",
+        photo: "Ajouter une photo de votre résultat",
+        submit: "Publier mon avis",
+        placeholder: "Écrivez votre avis...",
+        pending: "Merci ! Votre avis attend une validation.",
+        error: "Une erreur est survenue. Réessayez.",
+        empty: "Aucun avis pour le moment.",
+        services: ["Coiffure", "Onglerie", "Maquillage", "Soins Beauté"]
+    },
+
+    ar: {
+        small: "آراء الزبونات",
+        title: "ماذا تقول زبوناتنا؟",
+        desc: "شاركي تجربتكِ الجمالية معنا.",
+        formTitle: "شاركي تجربتكِ",
+        name: "اسمكِ",
+        choose: "اختاري الخدمة",
+        rating: "تقييمكِ",
+        photo: "أضيفي صورة لنتيجة الخدمة",
+        submit: "إرسال التقييم",
+        placeholder: "اكتبي رأيكِ هنا...",
+        pending: "شكراً لكِ! تقييمكِ ينتظر موافقة الإدارة.",
+        error: "حدث خطأ، يرجى المحاولة مجدداً.",
+        empty: "لا توجد تقييمات بعد. كوني أول من يشارك!",
+        services: ["جمال الشعر", "العناية بالأظافر", "المكياج", "العناية بالجمال"]
+    }
+};
+
+let selectedReviewRating = 0;
+
+function updateReviewsLanguage(lang) {
+    const t = reviewTranslations[lang] || reviewTranslations.en;
+
+    document.querySelectorAll("[data-review]").forEach(el => {
+        const key = el.dataset.review;
+        if (t[key]) el.textContent = t[key];
+    });
+
+    document.getElementById("reviewName").placeholder = t.name;
+    document.getElementById("reviewText").placeholder = t.placeholder;
+
+    const serviceSelect = document.getElementById("reviewService");
+
+    t.services.forEach((service, index) => {
+        serviceSelect.options[index + 1].textContent = service;
+    });
+
+    loadReviews();
+}
+
+// CONNECT TO EXISTING LANGUAGE SELECTOR
+const originalSetLanguage = setLanguage;
+
+setLanguage = function(lang) {
+    originalSetLanguage(lang);
+    updateReviewsLanguage(lang);
+};
+
+// STAR RATING
+
+document.querySelectorAll("#reviewStars button").forEach(button => {
+    button.addEventListener("click", () => {
+        selectedReviewRating = Number(button.dataset.rating);
+
+        document.querySelectorAll("#reviewStars button").forEach(star => {
+            const active = Number(star.dataset.rating) <= selectedReviewRating;
+            star.textContent = active ? "★" : "☆";
+            star.classList.toggle("active", active);
+        });
+    });
+});
+
+// ESCAPE TEXT BEFORE DISPLAYING CUSTOMER REVIEWS
+
+function escapeReviewText(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// LOAD APPROVED REVIEWS
+
+async function loadReviews() {
+    const list = document.getElementById("reviewsList");
+    if (!list) return;
+
+    const lang = localStorage.getItem("lasChicasLang") || "en";
+    const t = reviewTranslations[lang] || reviewTranslations.en;
+
+    const { data, error } = await supabaseClient
+        .from("reviews")
+        .select("*")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    list.replaceChildren();
+
+    if (!data || data.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = t.empty;
+        list.appendChild(empty);
+        return;
+    }
+
+    const serviceNames = {
+        "Hair Beauty": 0,
+        "Nail Care": 1,
+        "Makeup": 2,
+        "Beauty Care": 3
+    };
+
+    data.forEach(review => {
+        const card = document.createElement("article");
+        card.className = "review-card";
+
+        const name = document.createElement("h3");
+        name.textContent = review.customer_name;
+
+        const stars = document.createElement("div");
+        stars.className = "stars";
+        stars.textContent = "★".repeat(review.rating) +
+                            "☆".repeat(5 - review.rating);
+
+        const service = document.createElement("p");
+        const index = serviceNames[review.service];
+        service.textContent = index === undefined
+            ? review.service
+            : t.services[index];
+
+        const comment = document.createElement("p");
+        comment.textContent = review.review_text;
+
+        card.append(name, stars, service, comment);
+
+        if (review.photo_url) {
+            const photo = document.createElement("img");
+            photo.src = review.photo_url;
+            photo.alt = "Customer beauty result";
+            photo.loading = "lazy";
+            card.appendChild(photo);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+// SUBMIT REVIEW
+
+document.getElementById("submitReview").addEventListener("click", async () => {
+    const lang = localStorage.getItem("lasChicasLang") || "en";
+    const t = reviewTranslations[lang] || reviewTranslations.en;
+
+    const message = document.getElementById("reviewMessage");
+    const button = document.getElementById("submitReview");
+
+    const name = document.getElementById("reviewName").value.trim();
+    const service = document.getElementById("reviewService").value;
+    const comment = document.getElementById("reviewText").value.trim();
+    const photo = document.getElementById("reviewPhoto").files[0];
+
+    message.textContent = "";
+
+    if (!name || !service || !comment || !selectedReviewRating) {
+        message.textContent = t.error;
+        return;
+    }
+
+    if (name.length > 80 || comment.length > 1500) {
+        message.textContent = t.error;
+        return;
+    }
+
+    if (photo && (!["image/jpeg", "image/png", "image/webp"].includes(photo.type) || photo.size > 5 * 1024 * 1024)) {
+        message.textContent = t.error;
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+        let photoUrl = null;
+
+        if (photo) {
+            const filePath = crypto.randomUUID() + "-" +
+                photo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+            const { error: uploadError } = await supabaseClient
+                .storage
+                .from("review-photos")
+                .upload(filePath, photo);
+
+            if (uploadError) throw uploadError;
+
+            const { data: imageData } = supabaseClient
+                .storage
+                .from("review-photos")
+                .getPublicUrl(filePath);
+
+            photoUrl = imageData.publicUrl;
+        }
+
+        const { error } = await supabaseClient
+            .from("reviews")
+            .insert([{
+                customer_name: name,
+                service: service,
+                rating: selectedReviewRating,
+                review_text: comment,
+                photo_url: photoUrl,
+                status: "pending"
+            }]);
+
+        if (error) throw error;
+
+        message.textContent = t.pending;
+
+        document.getElementById("reviewName").value = "";
+        document.getElementById("reviewService").selectedIndex = 0;
+        document.getElementById("reviewText").value = "";
+        document.getElementById("reviewPhoto").value = "";
+
+        selectedReviewRating = 0;
+
+        document.querySelectorAll("#reviewStars button").forEach(star => {
+            star.textContent = "☆";
+            star.classList.remove("active");
+        });
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = t.error;
+    } finally {
+        button.disabled = false;
+    }
+});
+
+// LOAD REVIEWS WHEN PAGE OPENS
+
+document.addEventListener("DOMContentLoaded", loadReviews);
