@@ -146,7 +146,7 @@ function logoutCustomer() {
 const translations = {
     en: {
         dir: "ltr",
-        nav: ["Home", "About", "Services", "Gallery", "Loyalty", "Contact"],
+        nav: ["Home", "About", "Services", "Gallery", "Reviews", "Loyalty", "Contact"],
         bookBtn: "Book Now",
         heroSmall: "WELCOME TO LAS CHICAS",
         heroTitle: "Beauty is an art.<br><span>Make it yours.</span>",
@@ -191,7 +191,7 @@ const translations = {
     },
     fr: {
         dir: "ltr",
-        nav: ["Accueil", "À propos", "Services", "Galerie", "Fidélité", "Contact"],
+        nav: ["Accueil", "À propos", "Services", "Galerie", "Avis", "Fidélité", "Contact"],
         bookBtn: "Réserver",
         heroSmall: "BIENVENUE CHEZ LAS CHICAS",
         heroTitle: "La beauté est un art.<br><span>Faites-la vôtre.</span>",
@@ -236,7 +236,7 @@ const translations = {
     },
     ar: {
         dir: "rtl",
-        nav: ["الرئيسية", "من نحن", "خدماتنا", "المعرض", "الولاء", "تواصلي معنا"],
+        nav: ["الرئيسية", "من نحن", "خدماتنا", "المعرض", "آراء الزبونات", "الولاء", "تواصلي معنا"],
         bookBtn: "احجزي الآن",
         heroSmall: "أهلاً بكِ في لاس شيكاس",
         heroTitle: "الجمال فن.<br><span>اجعليه لكِ.</span>",
