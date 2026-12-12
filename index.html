@@ -118,6 +118,66 @@
     </div>
 </section>
 
+<!-- REVIEWS -->
+<section class="reviews section" id="reviews">
+
+    <p class="small-title" data-review="small">CLIENT REVIEWS</p>
+    <h2 data-review="title">What Our Clients Say</h2>
+    <p class="section-description" data-review="desc">
+        Share your beauty experience with us.
+    </p>
+
+    <div class="review-form">
+
+        <h3 data-review="formTitle">Share Your Experience</h3>
+
+        <input type="text" id="reviewName"
+               placeholder="Your name" required>
+
+        <select id="reviewService" required>
+            <option value="" data-review="choose">Choose a service</option>
+            <option value="Hair Beauty">Hair Beauty</option>
+            <option value="Nail Care">Nail Care</option>
+            <option value="Makeup">Makeup</option>
+            <option value="Beauty Care">Beauty Care</option>
+        </select>
+
+        <p data-review="rating">Your Rating</p>
+
+        <div class="review-stars" id="reviewStars">
+            <button type="button" data-rating="1">☆</button>
+            <button type="button" data-rating="2">☆</button>
+            <button type="button" data-rating="3">☆</button>
+            <button type="button" data-rating="4">☆</button>
+            <button type="button" data-rating="5">☆</button>
+        </div>
+
+        <textarea id="reviewText"
+                  placeholder="Write your review..."
+                  required></textarea>
+
+        <label for="reviewPhoto" data-review="photo">
+            Upload a photo of your result
+        </label>
+
+        <input type="file" id="reviewPhoto"
+               accept="image/jpeg,image/png,image/webp">
+
+        <button type="button" class="main-btn"
+                id="submitReview" data-review="submit">
+            Submit Review
+        </button>
+
+        <p id="reviewMessage"></p>
+
+    </div>
+
+    <div class="reviews-list" id="reviewsList">
+        <!-- Approved reviews appear here -->
+    </div>
+
+</section>
+
 
     <!-- BOOKING -->
     <section class="booking section" id="booking">
