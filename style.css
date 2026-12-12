@@ -629,3 +629,22 @@ footer h2 {
         padding: 22px;
     }
 }
+/* BIG CUSTOMER REVIEW PHOTOS */
+
+.review-card img {
+    width: 100% !important;
+    height: 450px !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    background: #f8f3ed;
+    border-radius: 8px;
+    margin-top: 15px;
+    display: block;
+    cursor: zoom-in;
+}
+
+@media (max-width: 550px) {
+    .review-card img {
+        height: 350px !important;
+    }
+}
